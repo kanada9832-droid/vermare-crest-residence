@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# Large intermediate Blender PNG render sequences & backup .blend1 files
+blender/renders/
+blender/*.blend1
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

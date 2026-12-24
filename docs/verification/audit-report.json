@@ -1,0 +1,175 @@
+{
+  "url": "http://127.0.0.1:4321",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "viewports": [
+    {
+      "label": "mobile-390x844",
+      "overflowX": 0,
+      "brokenImgs": [
+        "/media/photos/penthouse-vertical-card.webp"
+      ],
+      "h1Font": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+      "h1Size": "44.85px",
+      "scrollHeight": 8015,
+      "studyWebglState": "ready",
+      "errors": []
+    },
+    {
+      "label": "tablet-768x1024",
+      "overflowX": 0,
+      "brokenImgs": [],
+      "h1Font": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+      "h1Size": "52.992px",
+      "scrollHeight": 9726,
+      "studyWebglState": "ready",
+      "errors": []
+    },
+    {
+      "label": "desktop-1440x900",
+      "overflowX": 0,
+      "brokenImgs": [],
+      "h1Font": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+      "h1Size": "99.36px",
+      "scrollHeight": 8073,
+      "studyWebglState": "ready",
+      "errors": []
+    },
+    {
+      "label": "wide-1920x1080",
+      "overflowX": 0,
+      "brokenImgs": [],
+      "h1Font": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif",
+      "h1Size": "108px",
+      "scrollHeight": 9002,
+      "studyWebglState": "ready",
+      "errors": []
+    }
+  ],
+  "scrollCheckpointsForward": [
+    {
+      "pct": 0,
+      "time": 0,
+      "activePanel": "waterfront",
+      "tc": "00:00 / 00:10"
+    },
+    {
+      "pct": 25,
+      "time": 2.49,
+      "activePanel": "waterfront",
+      "tc": "00:03 / 00:10"
+    },
+    {
+      "pct": 50,
+      "time": 4.98,
+      "activePanel": "crown",
+      "tc": "00:05 / 00:10"
+    },
+    {
+      "pct": 60,
+      "time": 5.98,
+      "activePanel": "crown",
+      "tc": "00:06 / 00:10"
+    },
+    {
+      "pct": 65,
+      "time": 6.47,
+      "activePanel": "crown",
+      "tc": "00:07 / 00:10"
+    },
+    {
+      "pct": 75,
+      "time": 7.47,
+      "activePanel": "interiors",
+      "tc": "00:08 / 00:10"
+    },
+    {
+      "pct": 100,
+      "time": 9.96,
+      "activePanel": "interiors",
+      "tc": "00:10 / 00:10"
+    }
+  ],
+  "scrollCheckpointsBackward": [
+    {
+      "pct": 100,
+      "time": 9.96,
+      "activePanel": "interiors"
+    },
+    {
+      "pct": 75,
+      "time": 7.47,
+      "activePanel": "interiors"
+    },
+    {
+      "pct": 65,
+      "time": 6.47,
+      "activePanel": "crown"
+    },
+    {
+      "pct": 60,
+      "time": 5.98,
+      "activePanel": "crown"
+    },
+    {
+      "pct": 50,
+      "time": 4.98,
+      "activePanel": "crown"
+    },
+    {
+      "pct": 25,
+      "time": 2.49,
+      "activePanel": "waterfront"
+    },
+    {
+      "pct": 0,
+      "time": 0,
+      "activePanel": "waterfront"
+    }
+  ],
+  "interactions": {
+    "pauseDriftSeconds": 0,
+    "chapterJumpCrown": {
+      "scrollY": 1499,
+      "activePanel": "crown"
+    },
+    "midSceneReloadOk": true,
+    "i18nRuTitle": "Три ракурса внутрь.",
+    "lightbox": {
+      "lbOpen1": true,
+      "counter1": "01 / 08",
+      "counter2": "02 / 08",
+      "lbClosed": true,
+      "focusReturned": true
+    },
+    "study3D": {
+      "studyWebgl": "ready",
+      "resetPressed": "true"
+    },
+    "pdfDossier": {
+      "status": 200,
+      "contentType": "application/pdf",
+      "bytes": 2744843,
+      "badge": "PDF · 2.62 MB"
+    },
+    "keyboardSkipLinkFocused": false
+  },
+  "edgeCases": {
+    "reducedMotion": {
+      "dataStatic": "true",
+      "visibleChapterCards": 3
+    },
+    "noWebGL": {
+      "state": "fallback",
+      "switchedSrc": "/media/study-fallbacks/study-crown.jpg"
+    },
+    "textScale200": {
+      "overflowX": 0
+    },
+    "slowNetwork": {
+      "posterVisibleEarly": false
+    }
+  },
+  "walkthroughVideo": "C:\\Помощь\\vermare-crest-project\\docs\\verification\\flight-walkthrough.mp4"
+}

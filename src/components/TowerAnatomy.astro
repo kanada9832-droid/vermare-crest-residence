@@ -1,0 +1,112 @@
+---
+import { STUDY_PRESETS, UI_COPY } from '../data/project';
+---
+
+<section class="study-section" id="study" data-header-theme="obsidian">
+  <div class="container study-grid">
+    <div class="study-info" data-reveal>
+      <span class="eyebrow" data-en={UI_COPY.study.eyebrow.en} data-ru={UI_COPY.study.eyebrow.ru}>
+        {UI_COPY.study.eyebrow.en}
+      </span>
+
+      <h2 class="display-title study-title">
+        <span data-en={UI_COPY.study.titleLine1.en} data-ru={UI_COPY.study.titleLine1.ru}>
+          {UI_COPY.study.titleLine1.en}
+        </span>
+        <em data-en={UI_COPY.study.titleItalic.en} data-ru={UI_COPY.study.titleItalic.ru}>
+          {UI_COPY.study.titleItalic.en}
+        </em>
+      </h2>
+
+      <p class="study-desc" data-en={UI_COPY.study.description.en} data-ru={UI_COPY.study.description.ru}>
+        {UI_COPY.study.description.en}
+      </p>
+
+      <div class="study-presets" role="group" aria-label="Tower model viewpoints">
+        {
+          STUDY_PRESETS.map((preset, idx) => (
+            <button
+              type="button"
+              class="study-preset-btn pressable"
+              data-study-preset={preset.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="preset-name" data-en={preset.label.en} data-ru={preset.label.ru}>
+                {preset.label.en}
+              </span>
+              <span class="preset-lvl" data-en={preset.levels.en} data-ru={preset.levels.ru}>
+                {preset.levels.en}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="study-note-box">
+        <p
+          class="study-note-text"
+          id="study-active-note"
+          data-en={STUDY_PRESETS[0].note.en}
+          data-ru={STUDY_PRESETS[0].note.ru}
+        >
+          {STUDY_PRESETS[0].note.en}
+        </p>
+        <button
+          type="button"
+          class="study-reset-btn pressable"
+          id="study-reset-view"
+          data-en={UI_COPY.study.resetView.en}
+          data-ru={UI_COPY.study.resetView.ru}
+        >
+          {UI_COPY.study.resetView.en}
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="study-viewport-frame"
+      id="study-viewport"
+      data-webgl="loading"
+      tabindex="0"
+      role="region"
+      aria-label="Interactive 3D architectural model of The Crest Residence. Use left and right arrow keys to rotate."
+    >
+      <div class="study-hud-top">
+        <span data-en={UI_COPY.study.viewportLeft.en} data-ru={UI_COPY.study.viewportLeft.ru}>
+          {UI_COPY.study.viewportLeft.en}
+        </span>
+        <span
+          id="study-mode-label"
+          data-en={UI_COPY.study.viewportRight.en}
+          data-ru={UI_COPY.study.viewportRight.ru}
+        >
+          {UI_COPY.study.viewportRight.en}
+        </span>
+      </div>
+
+      <!-- Static Blender dark-studio fallback render (shown during lazy load & permanently if WebGL fails) -->
+      <img
+        class="study-fallback-img"
+        id="study-fallback-img"
+        src={STUDY_PRESETS[0].fallbackSrc}
+        alt="Architectural scale model of The Crest Residence showing stepped travertine podium and bronze crown"
+        width="960"
+        height="1080"
+        loading="lazy"
+        decoding="async"
+      />
+
+      <!-- Three.js WebGL canvas mounts lazily here via IntersectionObserver -->
+      <div class="study-canvas-mount" id="study-canvas-mount" aria-hidden="true"></div>
+
+      <div class="study-hud-bottom">
+        <span class="study-drag-hint" data-en={UI_COPY.study.hint.en} data-ru={UI_COPY.study.hint.ru}>
+          {UI_COPY.study.hint.en}
+        </span>
+        <span class="study-fallback-banner" data-en={UI_COPY.study.fallbackNotice.en} data-ru={UI_COPY.study.fallbackNotice.ru}>
+          {UI_COPY.study.fallbackNotice.en}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

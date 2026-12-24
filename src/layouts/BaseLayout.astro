@@ -1,0 +1,42 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { PROJECT_MEDIA, UI_COPY } from '../data/project';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = UI_COPY.meta.title,
+  description = UI_COPY.meta.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101916" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={PROJECT_MEDIA.hero.desktopPoster} />
+    <link rel="icon" type="image/svg+xml" href={PROJECT_MEDIA.emblem} />
+
+    <!-- Cormorant Garamond (Latin + Cyrillic + true italic), Manrope (Latin + Cyrillic), JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@400&family=Manrope:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,205 @@
+---
+import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
+---
+
+<section
+  class="hero-section"
+  id="top"
+  data-hero-section
+  data-static="false"
+  aria-label="The Crest Residence — Exterior to interior camera flight"
+>
+  <div class="hero-pin" data-hero-pin>
+    <div class="hero-media-layer">
+      <picture>
+        <source media="(max-width: 767px)" srcset={PROJECT_MEDIA.hero.mobilePoster} />
+        <img
+          class="hero-poster"
+          data-hero-poster
+          src={PROJECT_MEDIA.hero.desktopPoster}
+          alt={HERO_CHAPTERS[0].fallbackAlt.en}
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+          decoding="sync"
+        />
+      </picture>
+
+      <video
+        class="hero-video"
+        data-hero-video
+        muted
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+      ></video>
+
+      <div class="hero-scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="container hero-overlay">
+      <div class="hero-main-row">
+        <div class="hero-chapters-stack" aria-live="polite">
+          {
+            HERO_CHAPTERS.map((ch, idx) => (
+              <div
+                class="hero-chapter-panel"
+                data-chapter-panel={ch.id}
+                data-active={idx === 0 ? 'true' : 'false'}
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+              >
+                <span class="eyebrow" data-en={ch.eyebrow.en} data-ru={ch.eyebrow.ru}>
+                  {ch.eyebrow.en}
+                </span>
+                {idx === 0 ? (
+                  <h1 class="display-title hero-headline">
+                    <span data-en={ch.titleLine1.en} data-ru={ch.titleLine1.ru}>{ch.titleLine1.en}</span>
+                    <em data-en={ch.titleItalic.en} data-ru={ch.titleItalic.ru}>{ch.titleItalic.en}</em>
+                  </h1>
+                ) : (
+                  <h2 class="display-title hero-headline">
+                    <span data-en={ch.titleLine1.en} data-ru={ch.titleLine1.ru}>{ch.titleLine1.en}</span>
+                    <em data-en={ch.titleItalic.en} data-ru={ch.titleItalic.ru}>{ch.titleItalic.en}</em>
+                  </h2>
+                )}
+                <p class="hero-desc" data-en={ch.description.en} data-ru={ch.description.ru}>
+                  {ch.description.en}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <button
+          type="button"
+          class="hero-film-card pressable"
+          id="open-film-dialog"
+          aria-haspopup="dialog"
+        >
+          <span class="hero-film-thumb">
+            <img src={PROJECT_MEDIA.hero.desktopPoster} alt="" width="148" height="92" />
+            <span class="hero-film-play" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="#FFF9ED" />
+              </svg>
+            </span>
+          </span>
+          <span class="hero-film-meta">
+            <span class="hero-film-eyebrow" data-en={UI_COPY.hero.filmEyebrow.en} data-ru={UI_COPY.hero.filmEyebrow.ru}>
+              {UI_COPY.hero.filmEyebrow.en}
+            </span>
+            <span class="hero-film-title" data-en={UI_COPY.hero.filmCta.en} data-ru={UI_COPY.hero.filmCta.ru}>
+              {UI_COPY.hero.filmCta.en}
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="hero-bottom-bar">
+        <div class="hero-progress-track" aria-hidden="true">
+          <div class="hero-progress-fill" data-hero-progress></div>
+        </div>
+
+        <div class="hero-scroll-hint">
+          <span data-en={UI_COPY.hero.scrollPrompt.en} data-ru={UI_COPY.hero.scrollPrompt.ru}>
+            {UI_COPY.hero.scrollPrompt.en}
+          </span>
+          <button
+            type="button"
+            class="hero-skip-inline pressable"
+            data-skip-flight
+            data-en={UI_COPY.nav.skipFlight.en}
+            data-ru={UI_COPY.nav.skipFlight.ru}
+          >
+            {UI_COPY.nav.skipFlight.en}
+          </button>
+        </div>
+
+        <nav class="hero-chapter-nav" aria-label="Flight chapters">
+          {
+            HERO_CHAPTERS.map((ch, idx) => (
+              <button
+                type="button"
+                class="hero-chapter-btn"
+                data-chapter-jump={ch.id}
+                data-seek-progress={ch.seekProgress}
+                aria-current={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="ch-num">{ch.indexLabel}</span>
+                <span data-en={ch.label.en} data-ru={ch.label.ru}>{ch.label.en}</span>
+              </button>
+            ))
+          }
+        </nav>
+
+        <div class="hero-status-right">
+          <span data-hero-chapter-count>01 / 03</span>
+          <span aria-hidden="true">·</span>
+          <span data-hero-timecode>00:00 / 00:10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reduced Motion / Save-Data / Media Fallback: Clean Static 3-Chapter View -->
+  <div class="hero-static-fallback">
+    <div class="container">
+      <p class="static-notice" data-en={UI_COPY.hero.reducedNotice.en} data-ru={UI_COPY.hero.reducedNotice.ru}>
+        {UI_COPY.hero.reducedNotice.en}
+      </p>
+      <div class="static-chapters-grid">
+        {
+          HERO_CHAPTERS.map((ch) => (
+            <article class="static-chapter-card">
+              <img
+                src={ch.fallbackImage}
+                alt={ch.fallbackAlt.en}
+                width="1344"
+                height="756"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="static-chapter-body">
+                <span class="eyebrow" style="color:var(--bronze-light)" data-en={ch.eyebrow.en} data-ru={ch.eyebrow.ru}>
+                  {ch.eyebrow.en}
+                </span>
+                <h2>
+                  <span data-en={ch.titleLine1.en} data-ru={ch.titleLine1.ru}>{ch.titleLine1.en}</span>{' '}
+                  <em style="color:var(--bronze-light)" data-en={ch.titleItalic.en} data-ru={ch.titleItalic.ru}>
+                    {ch.titleItalic.en}
+                  </em>
+                </h2>
+                <p data-en={ch.description.en} data-ru={ch.description.ru}>{ch.description.en}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Fullscreen Property Film Modal (normal playback + Pause/Play + Escape + focus return) -->
+<dialog class="modal-dialog" id="film-dialog" aria-labelledby="film-dialog-title">
+  <div class="film-shell">
+    <div class="modal-topbar">
+      <span class="modal-counter" id="film-dialog-title" data-en={UI_COPY.hero.filmDialogTitle.en} data-ru={UI_COPY.hero.filmDialogTitle.ru}>
+        {UI_COPY.hero.filmDialogTitle.en}
+      </span>
+      <button type="button" class="modal-close-btn pressable" id="film-dialog-close" data-en={UI_COPY.hero.close.en} data-ru={UI_COPY.hero.close.ru}>
+        {UI_COPY.hero.close.en}
+      </button>
+    </div>
+
+    <div class="film-stage">
+      <video id="film-dialog-video" playsinline controls muted preload="none"></video>
+    </div>
+
+    <div class="film-controls">
+      <button type="button" class="modal-close-btn pressable" id="film-toggle-play" data-en={UI_COPY.hero.pause.en} data-ru={UI_COPY.hero.pause.ru}>
+        {UI_COPY.hero.pause.en}
+      </button>
+      <span class="modal-counter" id="film-dialog-time">00:00 / 00:10</span>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import HeroCinema from '../components/HeroCinema.astro';
+import AboutResidence from '../components/AboutResidence.astro';
+import GallerySection from '../components/GallerySection.astro';
+import TowerAnatomy from '../components/TowerAnatomy.astro';
+import DossierSection from '../components/DossierSection.astro';
+import ViewingFooter from '../components/ViewingFooter.astro';
+---
+
+<BaseLayout>
+  <Header />
+  <main id="main-content">
+    <HeroCinema />
+    <AboutResidence />
+    <GallerySection />
+    <TowerAnatomy />
+    <DossierSection />
+    <ViewingFooter />
+  </main>
+</BaseLayout>
+
+<script>
+  import { initSite } from '../scripts/main';
+
+  const cleanup = initSite();
+  window.addEventListener('pagehide', cleanup, { once: true });
+</script>

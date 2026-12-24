@@ -1,0 +1,100 @@
+---
+import { PROJECT_MEDIA, UI_COPY } from '../data/project';
+---
+
+<section class="dossier-section" id="dossier" data-header-theme="light">
+  <div class="container dossier-grid">
+    <div class="dossier-spread-stage" aria-hidden="true" data-reveal>
+      <div class="dossier-page dossier-page--cover">
+        <div class="dossier-cover-top">
+          <span>VERMARE</span>
+          <span>DUBAI CREEK</span>
+        </div>
+        <img
+          class="dossier-cover-photo"
+          src={PROJECT_MEDIA.dossier.coverImage}
+          alt=""
+          width="600"
+          height="420"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="dossier-cover-foot">
+          <p class="dossier-cover-title">The Crest Residence</p>
+          <span
+            class="dossier-cover-sub"
+            data-en={UI_COPY.dossier.coverSubtitle.en}
+            data-ru={UI_COPY.dossier.coverSubtitle.ru}
+          >
+            {UI_COPY.dossier.coverSubtitle.en}
+          </span>
+        </div>
+      </div>
+
+      <div class="dossier-page dossier-page--interior">
+        <div
+          class="dossier-interior-head"
+          data-en={UI_COPY.dossier.spreadHeader.en}
+          data-ru={UI_COPY.dossier.spreadHeader.ru}
+        >
+          {UI_COPY.dossier.spreadHeader.en}
+        </div>
+        <div class="dossier-interior-photos">
+          <img src={PROJECT_MEDIA.dossier.spreadPrimary} alt="" width="300" height="225" loading="lazy" decoding="async" />
+          <img src={PROJECT_MEDIA.dossier.spreadSecondary} alt="" width="300" height="225" loading="lazy" decoding="async" />
+        </div>
+        <div class="dossier-interior-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dossier-copy" data-reveal>
+      <span class="eyebrow" data-en={UI_COPY.dossier.eyebrow.en} data-ru={UI_COPY.dossier.eyebrow.ru}>
+        {UI_COPY.dossier.eyebrow.en}
+      </span>
+
+      <h2 class="display-title dossier-title">
+        <span data-en={UI_COPY.dossier.titleLine1.en} data-ru={UI_COPY.dossier.titleLine1.ru}>
+          {UI_COPY.dossier.titleLine1.en}
+        </span>
+        <em data-en={UI_COPY.dossier.titleItalic.en} data-ru={UI_COPY.dossier.titleItalic.ru}>
+          {UI_COPY.dossier.titleItalic.en}
+        </em>
+      </h2>
+
+      <p class="dossier-desc" data-en={UI_COPY.dossier.description.en} data-ru={UI_COPY.dossier.description.ru}>
+        {UI_COPY.dossier.description.en}
+      </p>
+
+      <div class="dossier-actions">
+        <a
+          class="primary-pill-btn pressable"
+          href={PROJECT_MEDIA.dossier.pdfUrl}
+          download="VERMARE-The-Crest-Residence-Dossier.pdf"
+          id="dossier-download-link"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5v7.5m0 0L5 7m3 3 3-3M3 12.5h10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-en={UI_COPY.dossier.downloadBtn.en} data-ru={UI_COPY.dossier.downloadBtn.ru}>
+            {UI_COPY.dossier.downloadBtn.en}
+          </span>
+          <span class="pdf-badge" id="dossier-size-badge">PDF · {PROJECT_MEDIA.dossier.fileSizeLabel}</span>
+        </a>
+
+        <a
+          class="text-action-btn pressable"
+          href="#viewing"
+          data-en="Request a private viewing →"
+          data-ru="Записаться на просмотр →"
+        >
+          Request a private viewing →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

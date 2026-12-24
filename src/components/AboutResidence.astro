@@ -1,0 +1,49 @@
+---
+import { PROJECT_MEDIA, RESIDENCE_SPECS, UI_COPY } from '../data/project';
+---
+
+<section class="about-section" id="residence" data-header-theme="light">
+  <div class="container about-grid">
+    <div class="about-copy" data-reveal>
+      <h2 class="display-title about-title">
+        <span>{UI_COPY.about.titleLine1.en}</span>
+        <span class="line-muted">{UI_COPY.about.titleLine2.en}</span>
+      </h2>
+
+      <p class="about-lead" data-en={UI_COPY.about.paragraph.en} data-ru={UI_COPY.about.paragraph.ru}>
+        {UI_COPY.about.paragraph.en}
+      </p>
+
+      <dl class="specs-list">
+        {
+          RESIDENCE_SPECS.map((spec) => (
+            <div class="spec-row">
+              <dt data-en={spec.label.en} data-ru={spec.label.ru}>{spec.label.en}</dt>
+              <dd data-en={spec.value.en} data-ru={spec.value.ru}>{spec.value.en}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <figure class="about-media-frame" data-reveal>
+      <img
+        src={PROJECT_MEDIA.aboutImage.src}
+        alt={PROJECT_MEDIA.aboutImage.alt.en}
+        data-alt-en={PROJECT_MEDIA.aboutImage.alt.en}
+        data-alt-ru={PROJECT_MEDIA.aboutImage.alt.ru}
+        width={PROJECT_MEDIA.aboutImage.width}
+        height={PROJECT_MEDIA.aboutImage.height}
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption
+        class="about-media-caption"
+        data-en={PROJECT_MEDIA.aboutImage.caption.en}
+        data-ru={PROJECT_MEDIA.aboutImage.caption.ru}
+      >
+        {PROJECT_MEDIA.aboutImage.caption.en}
+      </figcaption>
+    </figure>
+  </div>
+</section>

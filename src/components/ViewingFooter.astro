@@ -1,0 +1,132 @@
+---
+import { PROJECT_MEDIA, UI_COPY } from '../data/project';
+---
+
+<section class="viewing-section" id="viewing" data-header-theme="light">
+  <div class="container viewing-grid">
+    <div class="viewing-copy" data-reveal>
+      <span class="eyebrow" data-en={UI_COPY.viewing.eyebrow.en} data-ru={UI_COPY.viewing.eyebrow.ru}>
+        {UI_COPY.viewing.eyebrow.en}
+      </span>
+
+      <h2 class="display-title viewing-title">
+        <span data-en={UI_COPY.viewing.titleLine1.en} data-ru={UI_COPY.viewing.titleLine1.ru}>
+          {UI_COPY.viewing.titleLine1.en}
+        </span>
+        <em data-en={UI_COPY.viewing.titleItalic.en} data-ru={UI_COPY.viewing.titleItalic.ru}>
+          {UI_COPY.viewing.titleItalic.en}
+        </em>
+      </h2>
+
+      <p class="viewing-desc" data-en={UI_COPY.viewing.description.en} data-ru={UI_COPY.viewing.description.ru}>
+        {UI_COPY.viewing.description.en}
+      </p>
+
+      <p
+        class="integration-disclosure"
+        data-en={UI_COPY.viewing.integrationNote.en}
+        data-ru={UI_COPY.viewing.integrationNote.ru}
+      >
+        {UI_COPY.viewing.integrationNote.en}
+      </p>
+    </div>
+
+    <form class="viewing-form" id="viewing-form" novalidate data-reveal>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="viewer-name" data-en={UI_COPY.viewing.nameLabel.en} data-ru={UI_COPY.viewing.nameLabel.ru}>
+            {UI_COPY.viewing.nameLabel.en}
+          </label>
+          <input
+            id="viewer-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            placeholder={UI_COPY.viewing.namePlaceholder.en}
+            data-placeholder-en={UI_COPY.viewing.namePlaceholder.en}
+            data-placeholder-ru={UI_COPY.viewing.namePlaceholder.ru}
+          />
+        </div>
+
+        <div class="field">
+          <label for="viewer-email" data-en={UI_COPY.viewing.emailLabel.en} data-ru={UI_COPY.viewing.emailLabel.ru}>
+            {UI_COPY.viewing.emailLabel.en}
+          </label>
+          <input
+            id="viewer-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder={UI_COPY.viewing.emailPlaceholder.en}
+            data-placeholder-en={UI_COPY.viewing.emailPlaceholder.en}
+            data-placeholder-ru={UI_COPY.viewing.emailPlaceholder.ru}
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label
+          for="viewer-residence"
+          data-en={UI_COPY.viewing.residenceLabel.en}
+          data-ru={UI_COPY.viewing.residenceLabel.ru}
+        >
+          {UI_COPY.viewing.residenceLabel.en}
+        </label>
+        <select id="viewer-residence" name="residence">
+          {
+            UI_COPY.viewing.residences.map((r) => (
+              <option value={r.value} data-en={r.en} data-ru={r.ru}>
+                {r.en}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="viewer-note" data-en={UI_COPY.viewing.noteLabel.en} data-ru={UI_COPY.viewing.noteLabel.ru}>
+          {UI_COPY.viewing.noteLabel.en}
+        </label>
+        <textarea
+          id="viewer-note"
+          name="note"
+          rows="3"
+          placeholder={UI_COPY.viewing.notePlaceholder.en}
+          data-placeholder-en={UI_COPY.viewing.notePlaceholder.en}
+          data-placeholder-ru={UI_COPY.viewing.notePlaceholder.ru}
+        ></textarea>
+      </div>
+
+      <div class="dossier-actions">
+        <button type="submit" class="primary-pill-btn pressable">
+          <span data-en={UI_COPY.viewing.prepareBtn.en} data-ru={UI_COPY.viewing.prepareBtn.ru}>
+            {UI_COPY.viewing.prepareBtn.en}
+          </span>
+        </button>
+      </div>
+
+      <p class="form-status" id="viewing-form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer" data-header-theme="light">
+  <div class="container footer-inner">
+    <a href="#top" aria-label="VERMARE — Back to top">
+      <img src={PROJECT_MEDIA.logoDark} alt="VERMARE Private Real Estate" width="160" height="32" loading="lazy" />
+    </a>
+
+    <p class="footer-meta" data-en={UI_COPY.footer.meta.en} data-ru={UI_COPY.footer.meta.ru}>
+      {UI_COPY.footer.meta.en}
+    </p>
+
+    <button type="button" class="back-top-btn pressable" id="back-to-top">
+      <span data-en={UI_COPY.footer.backToTop.en} data-ru={UI_COPY.footer.backToTop.ru}>
+        {UI_COPY.footer.backToTop.en}
+      </span>
+      <span aria-hidden="true"> ↑</span>
+    </button>
+  </div>
+</footer>

@@ -1,0 +1,40 @@
+/* VERMARE Private Real Estate — The Crest Residence Design Tokens */
+
+:root {
+  /* Paper & Obsidian Architectural Palette */
+  --bg-paper: #f6f1e7;
+  --bg-paper-alt: #ede7dc;
+  --bg-obsidian: #101916;
+  --bg-obsidian-panel: #141f1b;
+
+  /* Ink & Light Text */
+  --ink-primary: #181a18;
+  --ink-secondary: #534f48;
+  --ink-muted: #767066;
+  --text-on-dark: #fff9ed;
+  --text-on-dark-soft: rgba(255, 249, 237, 0.78);
+  --text-on-dark-muted: rgba(255, 249, 237, 0.56);
+
+  /* Champagne Bronze Accents (use --bronze-on-light for small text on cream) */
+  --bronze: #c4a373;
+  --bronze-light: #e2c89f;
+  --bronze-on-light: #6e5534;
+
+  /* Architectural Hairlines */
+  --hairline-light: rgba(24, 26, 24, 0.14);
+  --hairline-dark: rgba(255, 249, 237, 0.16);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout Rhythm (Spec §6: 64-80px desktop, 20-24px phone) */
+  --gutter: clamp(1.25rem, 4.8vw, 4.75rem);
+  --container-max: 1480px;
+  --header-h: 76px;
+
+  /* Architectural Easing Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}
