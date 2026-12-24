@@ -5,9 +5,15 @@ dist/
 
 # Large intermediate Blender PNG render sequences & backup .blend1 files
 blender/renders/
+blender/renders_v2/
 blender/*.blend1
 
 # OS & editor files
 .DS_Store
 Thumbs.db
 *.log
+
+# Intermediate frames for Crest 01
+blender/renders_v3/
+blender/renders_v4/
+blender/materials/

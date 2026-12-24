@@ -1,0 +1,347 @@
+{
+  "url": "http://localhost:4321",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "note": "Verified in headless Microsoft Edge via Playwright emulation (not a physical phone).",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "viewports": [
+    {
+      "name": "ultrawide-1536x674",
+      "overflowX": 0,
+      "videoResolution": "1920x1080",
+      "countVisible": false,
+      "headerH": 76,
+      "errors": []
+    },
+    {
+      "name": "desktop-1440x900",
+      "overflowX": 0,
+      "videoResolution": "1920x1080",
+      "countVisible": true,
+      "headerH": 76,
+      "errors": []
+    },
+    {
+      "name": "wide-1920x1080",
+      "overflowX": 0,
+      "videoResolution": "1920x1080",
+      "countVisible": true,
+      "headerH": 76,
+      "errors": []
+    },
+    {
+      "name": "tablet-768x1024",
+      "overflowX": 0,
+      "videoResolution": "1920x1080",
+      "countVisible": false,
+      "headerH": 76,
+      "errors": []
+    },
+    {
+      "name": "mobile-390x844",
+      "overflowX": 0,
+      "videoResolution": "720x1280",
+      "countVisible": true,
+      "headerH": 64,
+      "errors": []
+    }
+  ],
+  "boundaryAudit": [
+    {
+      "dir": "fwd",
+      "pct": 36,
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:0.961"
+      ],
+      "time": 3.587
+    },
+    {
+      "dir": "fwd",
+      "pct": 37,
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:0.264"
+      ],
+      "time": 3.685
+    },
+    {
+      "dir": "fwd",
+      "pct": 37.5,
+      "visibleCount": 0,
+      "visibleIds": [],
+      "time": 3.737
+    },
+    {
+      "dir": "fwd",
+      "pct": 38,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.059"
+      ],
+      "time": 3.785
+    },
+    {
+      "dir": "fwd",
+      "pct": 39,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.938"
+      ],
+      "time": 3.883
+    },
+    {
+      "dir": "fwd",
+      "pct": 66,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.961"
+      ],
+      "time": 6.575
+    },
+    {
+      "dir": "fwd",
+      "pct": 67,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.264"
+      ],
+      "time": 6.673
+    },
+    {
+      "dir": "fwd",
+      "pct": 67.5,
+      "visibleCount": 0,
+      "visibleIds": [],
+      "time": 6.725
+    },
+    {
+      "dir": "fwd",
+      "pct": 68,
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:0.059"
+      ],
+      "time": 6.773
+    },
+    {
+      "dir": "fwd",
+      "pct": 69,
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:0.938"
+      ],
+      "time": 6.871
+    },
+    {
+      "dir": "bwd",
+      "pct": 69,
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:0.938"
+      ],
+      "time": 6.871
+    },
+    {
+      "dir": "bwd",
+      "pct": 68,
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:0.059"
+      ],
+      "time": 6.773
+    },
+    {
+      "dir": "bwd",
+      "pct": 67.5,
+      "visibleCount": 0,
+      "visibleIds": [],
+      "time": 6.725
+    },
+    {
+      "dir": "bwd",
+      "pct": 67,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.264"
+      ],
+      "time": 6.673
+    },
+    {
+      "dir": "bwd",
+      "pct": 66,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.961"
+      ],
+      "time": 6.575
+    },
+    {
+      "dir": "bwd",
+      "pct": 39,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.938"
+      ],
+      "time": 3.883
+    },
+    {
+      "dir": "bwd",
+      "pct": 38,
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:0.059"
+      ],
+      "time": 3.785
+    },
+    {
+      "dir": "bwd",
+      "pct": 37.5,
+      "visibleCount": 0,
+      "visibleIds": [],
+      "time": 3.737
+    },
+    {
+      "dir": "bwd",
+      "pct": 37,
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:0.264"
+      ],
+      "time": 3.685
+    },
+    {
+      "dir": "bwd",
+      "pct": 36,
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:0.961"
+      ],
+      "time": 3.587
+    }
+  ],
+  "rapidClickAudit": [
+    {
+      "clicked": "waterfront",
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:1"
+      ],
+      "time": 0.199
+    },
+    {
+      "clicked": "interiors",
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:1"
+      ],
+      "time": 9.163
+    },
+    {
+      "clicked": "crown",
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:1"
+      ],
+      "time": 4.382
+    },
+    {
+      "clicked": "waterfront",
+      "visibleCount": 1,
+      "visibleIds": [
+        "waterfront:1"
+      ],
+      "time": 0.199
+    },
+    {
+      "clicked": "interiors",
+      "visibleCount": 1,
+      "visibleIds": [
+        "interiors:1"
+      ],
+      "time": 9.163
+    },
+    {
+      "clicked": "crown",
+      "visibleCount": 1,
+      "visibleIds": [
+        "crown:1"
+      ],
+      "time": 4.382
+    }
+  ],
+  "headlineTopAudit": {
+    "ultrawide-1536x674": {
+      "enTops": {
+        "ch1": 381,
+        "ch2": 381,
+        "ch3": 381
+      },
+      "ruTops": {
+        "ch1": 381,
+        "ch2": 381,
+        "ch3": 381
+      }
+    },
+    "desktop-1440x900": {
+      "enTops": {
+        "ch1": 563,
+        "ch2": 563,
+        "ch3": 563
+      },
+      "ruTops": {
+        "ch1": 563,
+        "ch2": 563,
+        "ch3": 563
+      }
+    },
+    "mobile-390x844": {
+      "enTops": {
+        "ch1": 580,
+        "ch2": 580,
+        "ch3": 580
+      },
+      "ruTops": {
+        "ch1": 580,
+        "ch2": 580,
+        "ch3": 580
+      }
+    }
+  },
+  "orientationAudit": {
+    "portraitVideo": "720x1280",
+    "landscapeVideo": "1920x1080",
+    "backPortraitVideo": "720x1280",
+    "overflowAfterRotate": 0
+  },
+  "interactions": {
+    "maxVisiblePanelsAtBoundaries": 1,
+    "midSceneReload": {
+      "scrollY": 1530,
+      "videoTime": 4.98,
+      "visibleIds": [
+        "crown:1"
+      ],
+      "heroCount": 1
+    },
+    "filmDialogOk": true,
+    "studyWebgl": "ready",
+    "pdfDossier": {
+      "status": 200,
+      "bytes": 2744843
+    },
+    "walkthroughMp4Bytes": 2247561
+  },
+  "edgeCases": {
+    "reducedMotionStatic": "true",
+    "coldLoadGuard": {
+      "duringPosterVisibleIds": [
+        "waterfront:1"
+      ],
+      "afterVideoReadyVisibleIds": [
+        "interiors:1"
+      ],
+      "afterVideoTime": 8.466
+    }
+  }
+}

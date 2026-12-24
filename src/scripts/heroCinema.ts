@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { HERO_CHAPTERS, PROJECT_MEDIA } from '../data/project';
+import { HERO_CHAPTERS, HERO_FOCUS, PROJECT_MEDIA, GALLERY_ITEMS } from '../data/project';
 import { getCurrentLang } from './i18n';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,273 +16,226 @@ function formatSec(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+// Pan the portrait crop along with the physical camera. The landscape film stays uncropped.
+function focusAt(p: number) {
+  const end = HERO_FOCUS.findIndex(point => point.p >= p);
+  if (end < 1) return end === 0 ? HERO_FOCUS[0].x : HERO_FOCUS[HERO_FOCUS.length - 1].x;
+  const a = HERO_FOCUS[end - 1], b = HERO_FOCUS[end];
+  return a.x + (b.x - a.x) * smoothstep(a.p, b.p, p);
+}
+
 export function initHeroCinema(): () => void {
   const section = document.querySelector<HTMLElement>('[data-hero-section]');
-  const pinEl = document.querySelector<HTMLElement>('[data-hero-pin]');
+  const pin = document.querySelector<HTMLElement>('[data-hero-pin]');
   const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-  const progressBar = document.querySelector<HTMLElement>('[data-hero-progress]');
-  const countEl = document.querySelector<HTMLElement>('[data-hero-chapter-count]');
-  const timeEl = document.querySelector<HTMLElement>('[data-hero-timecode]');
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
-  const chapterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-chapter-jump]'));
-  const skipBtns = Array.from(document.querySelectorAll<HTMLElement>('[data-skip-flight]'));
+  if (!section || !pin || !video) return () => {};
 
-  if (!section || !pinEl || !video) return () => {};
-
+  const poster = pin.querySelector<HTMLImageElement>('[data-hero-poster]');
+  const inspect = pin.querySelector<HTMLButtonElement>('[data-inspect]');
+  const progressBar = pin.querySelector<HTMLElement>('[data-hero-progress]');
+  const count = pin.querySelector<HTMLElement>('[data-hero-chapter-count]');
+  const panels = Array.from(pin.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
+  const jumps = Array.from(pin.querySelectorAll<HTMLButtonElement>('[data-chapter-jump]'));
+  const plan = document.querySelector<HTMLDialogElement>('#tour-plan');
+  const stops = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stop]'));
+  const openPlan = pin.querySelector<HTMLButtonElement>('[data-plan-open]');
+  const steps = Array.from(pin.querySelectorAll<HTMLButtonElement>('[data-tour-step]'));
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileMq = window.matchMedia('(max-width: 767px)');
-  const conn = (navigator as Navigator & { connection?: NetworkInfo }).connection;
-  const saveData = Boolean(conn?.saveData);
-
-  let activeChapterIdx = 0;
-  let scrollTriggerInst: ScrollTrigger | null = null;
-  let currentProgress = 0;
-
-  // Coalesced single-flight rAF video scrubbing backed by an in-memory Blob URL
-  // (eliminates HTTP 206 range-request aborts over GitHub Pages / CDN!)
-  let videoReady = false;
-  let duration = PROJECT_MEDIA.hero.durationSeconds;
-  let desiredTime = 0;
-  let pendingRaf = 0;
-  let hasQueuedSeek = false;
-  let loadedVariant: 'desktop' | 'mobile' | null = null;
+  const saveData = (navigator as Navigator & { connection?: NetworkInfo }).connection?.saveData;
+  const listener = new AbortController();
+  const options = { signal: listener.signal };
+  const last = HERO_CHAPTERS.length - 1;
+  let active = -1;
+  let scroll: ScrollTrigger | undefined;
+  let progress = 0;
+  let wanted = 0;
+  let animation = 0;
+  let previous = 0;
+  let ready = false;
+  let failed = false;
+  let loading = false;
   let activeBlobUrl: string | null = null;
-  let fetchAbort: AbortController | null = null;
-  let isDisposed = false;
+  let seekTo = 0;
+  const portrait = window.matchMedia('(max-aspect-ratio: 8/9)');
+  let src = portrait.matches ? PROJECT_MEDIA.hero.mobileVideo : PROJECT_MEDIA.hero.desktopVideo;
 
-  const setStaticMode = (isStatic: boolean) => {
-    section.dataset.static = isStatic ? 'true' : 'false';
-    if (isStatic && scrollTriggerInst) {
-      scrollTriggerInst.kill();
-      scrollTriggerInst = null;
-      ScrollTrigger.refresh();
-    }
-  };
-
-  const applySeek = () => {
-    pendingRaf = 0;
-    if (!videoReady || !Number.isFinite(duration) || duration <= 0) return;
-    const clamped = Math.max(0, Math.min(duration - 0.04, desiredTime));
-    if (Math.abs(video.currentTime - clamped) < 0.015) {
-      hasQueuedSeek = false;
-      return;
-    }
-    if (video.seeking) {
-      hasQueuedSeek = true;
-      return;
-    }
-    hasQueuedSeek = false;
-    try {
-      video.currentTime = clamped;
-    } catch {
-      // Ignore seek before buffer settles
-    }
-  };
-
-  const scheduleSeek = (progress: number) => {
-    desiredTime = progress * Math.max(0, duration - 0.04);
-    if (!pendingRaf) {
-      pendingRaf = requestAnimationFrame(applySeek);
-    }
-  };
-
-  const onSeeked = () => {
-    if (hasQueuedSeek && !pendingRaf) {
-      pendingRaf = requestAnimationFrame(applySeek);
-    }
-  };
-
-  const markVideoReady = () => {
-    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-    duration = video.duration;
-    videoReady = true;
-    video.dataset.ready = 'true';
-    video.pause();
-    scheduleSeek(currentProgress);
-  };
-
-  const onLoadedData = () => {
-    markVideoReady();
-  };
-
-  const onLoadedMetadata = () => {
-    if (video.readyState >= 2) {
-      markVideoReady();
-    }
-  };
-
-  const onVideoError = () => {
-    videoReady = false;
-    setStaticMode(true);
-  };
-
-  // Unlock frame decoding cleanly on iOS/mobile Safari on first touch if needed
-  const unlockMobileDecode = () => {
-    if (!videoReady && video.src) {
-      video
-        .play()
-        .then(() => {
-          video.pause();
-          markVideoReady();
-        })
-        .catch(() => {});
-    }
-  };
-
-  const loadMatchingVideo = async () => {
-    const variant: 'desktop' | 'mobile' = mobileMq.matches ? 'mobile' : 'desktop';
-    if (loadedVariant === variant) return;
-    loadedVariant = variant;
-    videoReady = false;
-    video.dataset.ready = 'false';
-
-    fetchAbort?.abort();
-    fetchAbort = new AbortController();
-
-    const src = variant === 'mobile' ? PROJECT_MEDIA.hero.mobileVideo : PROJECT_MEDIA.hero.desktopVideo;
-
-    try {
-      // Download the entire compact MP4 once into browser RAM so scrubbing has ZERO network seeks!
-      const res = await fetch(src, { signal: fetchAbort.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (isDisposed || loadedVariant !== variant) return;
-
-      if (activeBlobUrl) {
-        URL.revokeObjectURL(activeBlobUrl);
+  const paint = (p: number) => {
+    if (progressBar) progressBar.style.transform = 'scaleX(' + p + ')';
+    const idx = HERO_CHAPTERS.findIndex((ch,i) => p < ch.end || i === last);
+    const ch = HERO_CHAPTERS[idx];
+    if (active !== idx) {
+      active = idx;
+      pin.dataset.stop = ch.id;
+      if (inspect) {
+        const galleryIndex = GALLERY_ITEMS.findIndex(item => item.id === ch.id && item.category === 'interiors');
+        inspect.hidden = galleryIndex === -1;
+        inspect.dataset.galleryOpen = String(galleryIndex);
       }
+      if (!ready && poster) {
+        poster.src = ch.fallbackImage;
+        poster.style.objectPosition = focusAt(ch.seekProgress) + '% 44%';
+      }
+      if (count) count.textContent = ch.indexLabel + ' / ' + String(last + 1).padStart(2, '0');
+      jumps.forEach((b,i) => b.setAttribute('aria-current', String(i === idx)));
+      stops.forEach(b => b.setAttribute('aria-current', String(b.dataset.stop === ch.id)));
+      panels.forEach((panel,i) => {
+        panel.dataset.active = String(i === idx);
+        panel.setAttribute('aria-hidden', String(i !== idx));
+        if (i !== idx) panel.style.opacity = '0';
+      });
+    }
+    const fadeIn = idx === 0 ? 1 : smoothstep(ch.start, ch.start + .012, p);
+    const fadeOut = idx === last ? 1 : 1 - smoothstep(ch.end - .012, ch.end, p);
+    panels[idx].style.opacity = String(fadeIn * fadeOut);
+    panels[idx].style.transform = 'translateY(' + 9 * (fadeOut - fadeIn) + 'px)';
+    video.style.objectPosition = focusAt(p) + '% 44%';
+  };
+
+  // Keep only the most recent request while the decoder is busy.
+  const seek = () => {
+    if (!ready || video.seeking || !Number.isFinite(video.duration)) return;
+    if (Math.abs(video.currentTime - seekTo) > .016) {
+      video.currentTime = seekTo;
+    } else {
+      video.dataset.ready = 'true';
+      paint(progress);
+    }
+  };
+  const present = (p: number) => {
+    progress = p;
+    if (!ready) {
+      paint(p);
+      return;
+    }
+    seekTo = Math.min(video.duration - .025, p * (video.duration - .05) + .019);
+    seek();
+  };
+  const tick = (now: number) => {
+    const dt = Math.min(60, now - previous);
+    previous = now;
+    const distance = wanted - progress;
+    if (Math.abs(distance) < .0005) {
+      animation = 0;
+      present(wanted);
+      return;
+    }
+    present(progress + distance * (1 - Math.exp(-dt / 108)));
+    animation = requestAnimationFrame(tick);
+  };
+  const sync = (next: number, immediate = false) => {
+    wanted = Math.max(0, Math.min(1, next));
+    if (immediate || !ready || wanted === 0 || wanted === 1) {
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      present(wanted);
+    } else if (!animation) {
+      previous = performance.now();
+      animation = requestAnimationFrame(tick);
+    }
+  };
+  let loadId = 0;
+  const loadVideo = async () => {
+    if (loading) return;
+    loading = true;
+    const request = ++loadId;
+    try {
+      const res = await fetch(src, options);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      if (listener.signal.aborted || request !== loadId) return;
+      if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
       activeBlobUrl = URL.createObjectURL(blob);
       video.src = activeBlobUrl;
-      video.load();
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError' || isDisposed) return;
-      // Fallback to direct URL if Blob fetch is blocked
+    } catch {
+      if (listener.signal.aborted || request !== loadId) return;
       video.src = src;
-      video.load();
     }
+    video.load();
   };
-
-  const updateChapterUI = (progress: number) => {
-    currentProgress = Math.max(0, Math.min(1, progress));
-
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${currentProgress})`;
-    }
-
-    if (timeEl) {
-      const totalDur = Number.isFinite(duration) && duration > 0 ? duration : PROJECT_MEDIA.hero.durationSeconds;
-      timeEl.textContent = `${formatSec(currentProgress * totalDur)} / ${formatSec(totalDur)}`;
-    }
-
-    // Chapter boundaries matching Art Direction: 0-38%, 38-68%, 68-100%
-    let nextIdx = 0;
-    for (let i = 0; i < HERO_CHAPTERS.length; i++) {
-      const ch = HERO_CHAPTERS[i];
-      if (currentProgress >= ch.start && (currentProgress < ch.end || i === HERO_CHAPTERS.length - 1)) {
-        nextIdx = i;
-        break;
-      }
-    }
-
-    if (nextIdx !== activeChapterIdx) {
-      const prevPanel = panels[activeChapterIdx];
-      const nextPanel = panels[nextIdx];
-      activeChapterIdx = nextIdx;
-
-      if (prevPanel) {
-        prevPanel.dataset.active = 'false';
-        prevPanel.setAttribute('aria-hidden', 'true');
-        gsap.to(prevPanel, {
-          opacity: 0,
-          y: -14,
-          duration: 0.28,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      }
-      if (nextPanel) {
-        nextPanel.dataset.active = 'true';
-        nextPanel.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(
-          nextPanel,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out', overwrite: 'auto' }
-        );
-      }
-
-      chapterBtns.forEach((btn, idx) => {
-        btn.setAttribute('aria-current', idx === activeChapterIdx ? 'true' : 'false');
-      });
-
-      if (countEl) {
-        countEl.textContent = `${HERO_CHAPTERS[activeChapterIdx].indexLabel} / 0${HERO_CHAPTERS.length}`;
-      }
-    }
-  };
-
-  const mountScrollTrigger = () => {
-    if (scrollTriggerInst) {
-      scrollTriggerInst.kill();
-      scrollTriggerInst = null;
-    }
-    if (reducedMq.matches || saveData) {
-      setStaticMode(true);
+  const mount = () => {
+    scroll?.kill();
+    scroll = undefined;
+    const stills = Boolean(failed || reducedMq.matches || saveData);
+    section.dataset.static = String(stills);
+    if (stills) {
+      plan?.close();
+      ScrollTrigger.refresh();
       return;
     }
-
-    setStaticMode(false);
-    void loadMatchingVideo();
-
-    scrollTriggerInst = ScrollTrigger.create({
+    void loadVideo();
+    scroll = ScrollTrigger.create({
       trigger: section,
-      pin: pinEl,
+      pin,
       start: 'top top',
-      end: () => {
-        const mult = mobileMq.matches
-          ? PROJECT_MEDIA.hero.mobileScrollMultiplier
-          : PROJECT_MEDIA.hero.desktopScrollMultiplier;
-        return `+=${Math.round(window.innerHeight * mult)}`;
-      },
-      scrub: true,
+      end: () => '+=' + Math.round(window.innerHeight * (mobileMq.matches ?
+        PROJECT_MEDIA.hero.mobileScrollMultiplier : PROJECT_MEDIA.hero.desktopScrollMultiplier)),
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        updateChapterUI(self.progress);
-        scheduleSeek(self.progress);
-      },
+      onUpdate: self => sync(self.progress),
     });
-
-    updateChapterUI(scrollTriggerInst.progress);
-    scheduleSeek(scrollTriggerInst.progress);
+    sync(scroll.progress, true);
   };
+  const visit = (idx: number) => {
+    if (!scroll || !HERO_CHAPTERS[idx]) return;
+    const p = HERO_CHAPTERS[idx].seekProgress;
+    const top = scroll.start + (scroll.end - scroll.start) * p;
+    // A direct room selection never races through the intervening rooms.
+    window.scrollTo({ top, behavior: 'instant' });
+    ScrollTrigger.update();
+    sync(p, true);
+  };
+  const leave = () => document.getElementById('residence')?.scrollIntoView({behavior: 'instant'});
+  jumps.forEach((btn,idx) => btn.addEventListener('click', () => visit(idx), options));
+  steps.forEach(btn => btn.addEventListener('click', () => {
+    const next = active + Number(btn.dataset.tourStep);
+    if (next > last) leave();
+    else visit(next < 0 ? last : next);
+  },options));
+  openPlan?.addEventListener('click', () => plan?.showModal(), options);
+  plan?.querySelector('[data-plan-close]')?.addEventListener('click', () => plan.close(), options);
+  plan?.addEventListener('click', e => { if (e.target === plan) plan.close(); },options);
+  stops.forEach(btn => btn.addEventListener('click', () => {
+    plan?.close();
+    visit(HERO_CHAPTERS.findIndex(ch => ch.id === btn.dataset.stop));
+  },options));
+  document.querySelectorAll('[data-skip-flight]').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    leave();
+  },options));
 
-  const btnCleanups: Array<() => void> = [];
-  chapterBtns.forEach((btn) => {
-    const onClick = () => {
-      if (!scrollTriggerInst) return;
-      const seekP = Number(btn.dataset.seekProgress ?? '0');
-      const targetScroll =
-        scrollTriggerInst.start + (scrollTriggerInst.end - scrollTriggerInst.start) * seekP;
-      window.scrollTo({
-        top: targetScroll,
-        behavior: reducedMq.matches ? 'auto' : 'smooth',
-      });
-    };
-    btn.addEventListener('click', onClick);
-    btnCleanups.push(() => btn.removeEventListener('click', onClick));
-  });
-
-  skipBtns.forEach((btn) => {
-    const onClick = (e: Event) => {
-      e.preventDefault();
-      const target = document.getElementById('residence');
-      if (target) {
-        target.scrollIntoView({ behavior: reducedMq.matches ? 'auto' : 'smooth' });
-      }
-    };
-    btn.addEventListener('click', onClick);
-    btnCleanups.push(() => btn.removeEventListener('click', onClick));
-  });
+  video.addEventListener('loadeddata', () => {
+    ready = true;
+    video.pause();
+    present(progress);
+  },options);
+  video.addEventListener('seeked', () => {
+    if (!ready) return;
+    video.dataset.ready = 'true';
+    paint(Math.min(1, video.currentTime / (video.duration - .05)));
+    seek();
+  }, options);
+  video.addEventListener('error', () => {
+    failed = true;
+    ready = false;
+    mount();
+  },options);
+  reducedMq.addEventListener('change',mount,options);
+  portrait.addEventListener('change', () => {
+    if (!portrait.matches && src !== PROJECT_MEDIA.hero.desktopVideo) {
+      src = PROJECT_MEDIA.hero.desktopVideo;
+      loading = false;
+      if (scroll) void loadVideo();
+    }
+  },options);
+  paint(0);
+  mount();
+  document.fonts.ready.then(() => { if (scroll) ScrollTrigger.refresh(); });
 
   // Fullscreen Property Film Modal
   const filmTrigger = document.getElementById('open-film-dialog') as HTMLButtonElement | null;
@@ -295,18 +248,19 @@ export function initHeroCinema(): () => void {
   const syncFilmToggleLabel = () => {
     if (!filmToggle || !filmVideo) return;
     const lang = getCurrentLang();
-    if (filmVideo.paused) {
-      filmToggle.textContent = lang === 'ru' ? 'Воспроизвести' : 'Play';
-    } else {
-      filmToggle.textContent = lang === 'ru' ? 'Пауза' : 'Pause';
-    }
+    filmToggle.textContent = filmVideo.paused
+      ? lang === 'ru'
+        ? 'Воспроизвести'
+        : 'Play'
+      : lang === 'ru'
+        ? 'Пауза'
+        : 'Pause';
   };
 
   const openFilm = () => {
     if (!filmDialog || !filmVideo) return;
-    const desiredSrc = activeBlobUrl || (mobileMq.matches
-      ? PROJECT_MEDIA.hero.mobileVideo
-      : PROJECT_MEDIA.hero.desktopVideo);
+    const desiredSrc = src === PROJECT_MEDIA.hero.desktopVideo && activeBlobUrl
+      ? activeBlobUrl : new URL(PROJECT_MEDIA.hero.desktopVideo, location.href).href;
     if (filmVideo.src !== desiredSrc) {
       filmVideo.src = desiredSrc;
     }
@@ -320,7 +274,7 @@ export function initHeroCinema(): () => void {
     if (!filmDialog || !filmVideo) return;
     filmVideo.pause();
     if (filmDialog.open) filmDialog.close();
-    filmTrigger?.focus();
+    filmTrigger?.focus({preventScroll: true});
   };
 
   const onFilmToggle = () => {
@@ -335,13 +289,13 @@ export function initHeroCinema(): () => void {
 
   const onFilmTimeUpdate = () => {
     if (!filmVideo || !filmTime) return;
-    const d = Number.isFinite(filmVideo.duration) ? filmVideo.duration : 10;
+    const d = Number.isFinite(filmVideo.duration) ? filmVideo.duration : PROJECT_MEDIA.hero.durationSeconds;
     filmTime.textContent = `${formatSec(filmVideo.currentTime)} / ${formatSec(d)}`;
   };
 
   const onFilmCancel = () => {
     filmVideo?.pause();
-    filmTrigger?.focus();
+    filmTrigger?.focus({preventScroll: true});
   };
 
   filmTrigger?.addEventListener('click', openFilm);
@@ -352,52 +306,12 @@ export function initHeroCinema(): () => void {
   filmVideo?.addEventListener('pause', syncFilmToggleLabel);
   filmDialog?.addEventListener('cancel', onFilmCancel);
 
-  video.addEventListener('loadeddata', onLoadedData);
-  video.addEventListener('loadedmetadata', onLoadedMetadata);
-  video.addEventListener('seeked', onSeeked);
-  video.addEventListener('error', onVideoError);
-  window.addEventListener('touchstart', unlockMobileDecode, { once: true, passive: true });
-
-  let resizeTimer = 0;
-  const onResizeOrOrient = () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      if (!reducedMq.matches && !saveData) {
-        void loadMatchingVideo();
-        ScrollTrigger.refresh();
-      }
-    }, 180);
-  };
-
-  const onReducedChange = () => mountScrollTrigger();
-
-  window.addEventListener('orientationchange', onResizeOrOrient);
-  mobileMq.addEventListener('change', onResizeOrOrient);
-  reducedMq.addEventListener('change', onReducedChange);
-
-  mountScrollTrigger();
-
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => {
-      if (scrollTriggerInst) ScrollTrigger.refresh();
-    });
-  }
-
   return () => {
-    isDisposed = true;
-    fetchAbort?.abort();
+    listener.abort();
+    scroll?.kill();
+    scroll = undefined;
+    if (animation) cancelAnimationFrame(animation);
     if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
-    if (pendingRaf) cancelAnimationFrame(pendingRaf);
-    window.clearTimeout(resizeTimer);
-    scrollTriggerInst?.kill();
-    video.removeEventListener('loadeddata', onLoadedData);
-    video.removeEventListener('loadedmetadata', onLoadedMetadata);
-    video.removeEventListener('seeked', onSeeked);
-    video.removeEventListener('error', onVideoError);
-    window.removeEventListener('touchstart', unlockMobileDecode);
-    window.removeEventListener('orientationchange', onResizeOrOrient);
-    mobileMq.removeEventListener('change', onResizeOrOrient);
-    reducedMq.removeEventListener('change', onReducedChange);
     filmTrigger?.removeEventListener('click', openFilm);
     filmClose?.removeEventListener('click', closeFilm);
     filmToggle?.removeEventListener('click', onFilmToggle);
@@ -405,6 +319,5 @@ export function initHeroCinema(): () => void {
     filmVideo?.removeEventListener('play', syncFilmToggleLabel);
     filmVideo?.removeEventListener('pause', syncFilmToggleLabel);
     filmDialog?.removeEventListener('cancel', onFilmCancel);
-    btnCleanups.forEach((off) => off());
   };
 }
