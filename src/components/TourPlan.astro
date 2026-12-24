@@ -1,0 +1,65 @@
+---
+import { HERO_CHAPTERS } from '../data/project';
+const stops: Record<string, [number, number]> = {
+  salon: [329, 309], dining: [239, 135], suite: [354, 136],
+  bath: [451, 134], terrace: [556, 174],
+};
+---
+<dialog class="tour-plan" id="tour-plan" aria-labelledby="plan-title">
+  <div class="plan-shell">
+    <div class="plan-top">
+      <span class="eyebrow" data-en="The Crest   /   Penthouse 01" data-ru="The Crest   /   Пентхаус 01">The Crest   /   Penthouse 01</span>
+      <button type="button" class="plan-close" data-plan-close>
+        <span data-en="Close" data-ru="Закрыть">Close</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 3l14 14m0-14L3 17"/></svg>
+      </button>
+    </div>
+    <div class="plan-body">
+      <div class="plan-detail">
+        <h2 class="display-title" id="plan-title" data-en="Floor plan" data-ru="План квартиры">Floor plan</h2>
+        <p data-en="Select a view to move there." data-ru="Выберите точку просмотра.">Select a view to move there.</p>
+        <div class="plan-stops">
+          {HERO_CHAPTERS.map(ch=> (
+            <button type="button" class="plan-stop" data-stop={ch.id}>
+              <small>{ch.indexLabel}</small>
+              <span data-en={ch.label.en} data-ru={ch.label.ru}>{ch.label.en}</span>
+              <svg width="20" height="12" viewBox="0 0 20 12" stroke="currentColor" fill="none" aria-hidden="true"><path d="M0 6h19m-5-5 5 5-5 5"/></svg>
+            </button>
+          ))}
+        </div>
+      </div>
+      <figure>
+        <div class="plan-map">
+          <svg viewBox="0 0 660 450" fill="none" stroke="currentColor" aria-hidden="true">
+            <ellipse cx="330" cy="225" rx="317" ry="211" opacity=".46" />
+            <ellipse cx="330" cy="225" rx="310" ry="204" opacity=".35" />
+            <path fill="#fdf9f2" stroke-width="3" d="M174 87H496V186H438V367H216V186H174Z"/>
+            <g stroke-width="4">
+              <path d="M216 186H226M247 186H438M302 87v56m0 32v11M408 87v56m0 32v11"/>
+            </g>
+            <g stroke-width="1.5" opacity=".55">
+              <path d="M216 367h63m101 0h58m58-224v33M174 92h322m-65 99v175M493 92v51" />
+              <path d="M185 92v85h-8v-85zM209 104h21v52h-21z"/>
+              <circle cx="266" cy="116" r="15"/><circle cx="266" cy="96" r="4"/><circle cx="247" cy="115" r="4"/><circle cx="286" cy="115" r="4"/><circle cx="266" cy="137" r="4"/>
+              <path d="M362 101h40v38h-40zM393 101v38M348 104h8v28h-8zM306 94h9v45h-9z"/>
+              <rect x="436" y="106" width="38" height="19" rx="9"/>
+              <path d="M413 98h12v40h-12zM508 110h46v16h-46zM508 191h46v16h-46z"/>
+              <path d="M257 197h69v12h-69zM271 220h105v26h-80v31h-25zm5 6h94m-91 0v45M226 304h16v33h-16"/>
+              <ellipse cx="310" cy="263" rx="15" ry="10"/><ellipse cx="347" cy="264" rx="19" ry="13"/>
+              <path d="M329 406V322Q329 294 293 294H252Q237 294 237 274V171Q237 162 251 162H579" stroke-dasharray="4 5"/>
+              <path d="M601 66V40l-6 10m6-10 6 10"/>
+            </g>
+          </svg>
+          {HERO_CHAPTERS.filter(ch => stops[ch.id]).map(ch=> (
+            <button type="button" class="plan-pin" data-stop={ch.id}
+              style={`left:${stops[ch.id][0] / 6.6}%;top:${stops[ch.id][1] / 4.5}%`}>
+              {ch.indexLabel}
+              <span class="visually-hidden-tour" data-en={ch.label.en} data-ru={ch.label.ru}>{ch.label.en}</span>
+            </button>
+          ))}
+        </div>
+        <figcaption data-en="Concept plan · Not to scale" data-ru="Концепция планировки · Без масштаба">Concept plan · Not to scale</figcaption>
+      </figure>
+    </div>
+  </div>
+</dialog>

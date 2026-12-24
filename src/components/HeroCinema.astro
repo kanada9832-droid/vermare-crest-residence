@@ -1,4 +1,5 @@
 ---
+import TourPlan from './TourPlan.astro';
 import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
 ---
 
@@ -7,23 +8,20 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
   id="top"
   data-hero-section
   data-static="false"
-  aria-label="The Crest Residence — Exterior to interior camera flight"
+  aria-label="The Crest Residence — Penthouse 01"
 >
   <div class="hero-pin" data-hero-pin>
     <div class="hero-media-layer">
-      <picture>
-        <source media="(max-width: 767px)" srcset={PROJECT_MEDIA.hero.mobilePoster} />
-        <img
-          class="hero-poster"
-          data-hero-poster
-          src={PROJECT_MEDIA.hero.desktopPoster}
-          alt={HERO_CHAPTERS[0].fallbackAlt.en}
-          width="1920"
-          height="1080"
-          fetchpriority="high"
-          decoding="sync"
-        />
-      </picture>
+      <img
+        class="hero-poster"
+        data-hero-poster
+        src={PROJECT_MEDIA.hero.desktopPoster}
+        alt=""
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+        decoding="sync"
+      />
 
       <video
         class="hero-video"
@@ -62,37 +60,32 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
                     <em data-en={ch.titleItalic.en} data-ru={ch.titleItalic.ru}>{ch.titleItalic.en}</em>
                   </h2>
                 )}
-                <p class="hero-desc" data-en={ch.description.en} data-ru={ch.description.ru}>
-                  {ch.description.en}
-                </p>
+
               </div>
             ))
           }
         </div>
 
-        <button
-          type="button"
-          class="hero-film-card pressable"
-          id="open-film-dialog"
-          aria-haspopup="dialog"
-        >
-          <span class="hero-film-thumb">
-            <img src={PROJECT_MEDIA.hero.desktopPoster} alt="" width="148" height="92" />
-            <span class="hero-film-play" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="#FFF9ED" />
-              </svg>
+        <div class="tour-actions">
+          <button type="button" class="tour-inspect" data-inspect data-gallery-open="" hidden aria-haspopup="dialog">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.45" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7.5" /><path d="M16 16l5.5 5.5M7 10.5h7M10.5 7v7"/>
+            </svg>
+            <span data-en="View details" data-ru="Рассмотреть">View details</span>
+          </button>
+          <button
+            type="button"
+            class="hero-film-card pressable"
+            id="open-film-dialog"
+            aria-haspopup="dialog"
+          >
+            <span class="tour-play-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 5L21 13L9 21Z" fill="currentColor"/></svg>
             </span>
-          </span>
-          <span class="hero-film-meta">
-            <span class="hero-film-eyebrow" data-en={UI_COPY.hero.filmEyebrow.en} data-ru={UI_COPY.hero.filmEyebrow.ru}>
-              {UI_COPY.hero.filmEyebrow.en}
-            </span>
-            <span class="hero-film-title" data-en={UI_COPY.hero.filmCta.en} data-ru={UI_COPY.hero.filmCta.ru}>
-              {UI_COPY.hero.filmCta.en}
-            </span>
-          </span>
-        </button>
+            <span data-en={UI_COPY.hero.filmCta.en} data-ru={UI_COPY.hero.filmCta.ru}>{UI_COPY.hero.filmCta.en}</span>
+            <span class="tour-duration">{UI_COPY.hero.filmEyebrow.en}</span>
+          </button>
+        </div>
       </div>
 
       <div class="hero-bottom-bar">
@@ -101,21 +94,14 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
         </div>
 
         <div class="hero-scroll-hint">
+          <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 0v19M1 13l6 6 6-6"/></svg>
           <span data-en={UI_COPY.hero.scrollPrompt.en} data-ru={UI_COPY.hero.scrollPrompt.ru}>
             {UI_COPY.hero.scrollPrompt.en}
           </span>
-          <button
-            type="button"
-            class="hero-skip-inline pressable"
-            data-skip-flight
-            data-en={UI_COPY.nav.skipFlight.en}
-            data-ru={UI_COPY.nav.skipFlight.ru}
-          >
-            {UI_COPY.nav.skipFlight.en}
-          </button>
+
         </div>
 
-        <nav class="hero-chapter-nav" aria-label="Flight chapters">
+        <nav class="hero-chapter-nav" aria-label="Tour">
           {
             HERO_CHAPTERS.map((ch, idx) => (
               <button
@@ -132,16 +118,28 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
           }
         </nav>
 
-        <div class="hero-status-right">
-          <span data-hero-chapter-count>01 / 03</span>
-          <span aria-hidden="true">·</span>
-          <span data-hero-timecode>00:00 / 00:10</span>
+        <div class="tour-mobile">
+          <button type="button" class="step-btn" data-tour-step="-1">
+            <span class="visually-hidden-tour" data-en="Previous view" data-ru="Назад">Previous view</span>
+            <svg viewBox="0 0 24 16" width="23" height="16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M23 8H1l7-7m-7 7 7 7"/></svg>
+          </button>
+          <span data-hero-chapter-count>01 / {String(HERO_CHAPTERS.length).padStart(2,'0')}</span>
+          <button type="button" class="step-btn" data-tour-step="1">
+            <span class="visually-hidden-tour" data-en="Next view" data-ru="Далее">Next view</span>
+            <svg viewBox="0 0 24 16" width="23" height="16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 8h22l-7-7m7 7-7 7"/></svg>
+          </button>
         </div>
+        <button type="button" class="tour-map-trigger" aria-haspopup="dialog" aria-controls="tour-plan" data-plan-open>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M14 21h7V3H3v18h6M3 11h7m3 0h8M10 3v8m5 0v5"/>
+          </svg>
+          <span data-en="Floor plan" data-ru="План квартиры">Floor plan</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Reduced Motion / Save-Data / Media Fallback: Clean Static 3-Chapter View -->
+  <!-- Reduced motion, data saver and media fallback -->
   <div class="hero-static-fallback">
     <div class="container">
       <p class="static-notice" data-en={UI_COPY.hero.reducedNotice.en} data-ru={UI_COPY.hero.reducedNotice.ru}>
@@ -153,9 +151,9 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
             <article class="static-chapter-card">
               <img
                 src={ch.fallbackImage}
-                alt={ch.fallbackAlt.en}
-                width="1344"
-                height="756"
+                alt={ch.fallbackAlt.en} data-alt-en={ch.fallbackAlt.en} data-alt-ru={ch.fallbackAlt.ru}
+                width="1920"
+                height="1080"
                 loading="lazy"
                 decoding="async"
               />
@@ -179,6 +177,8 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
   </div>
 </section>
 
+<TourPlan />
+
 <!-- Fullscreen Property Film Modal (normal playback + Pause/Play + Escape + focus return) -->
 <dialog class="modal-dialog" id="film-dialog" aria-labelledby="film-dialog-title">
   <div class="film-shell">
@@ -199,7 +199,7 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
       <button type="button" class="modal-close-btn pressable" id="film-toggle-play" data-en={UI_COPY.hero.pause.en} data-ru={UI_COPY.hero.pause.ru}>
         {UI_COPY.hero.pause.en}
       </button>
-      <span class="modal-counter" id="film-dialog-time">00:00 / 00:10</span>
+      <span class="modal-counter" id="film-dialog-time">00:00 / {UI_COPY.hero.filmEyebrow.en}</span>
     </div>
   </div>
 </dialog>

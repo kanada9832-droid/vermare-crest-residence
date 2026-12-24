@@ -172,12 +172,19 @@ function initViewingForm(): () => void {
       .join('\n');
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(summary);
-      }
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(summary);
       statusEl.textContent = UI_COPY.viewing.copiedNotice[lang];
     } catch {
-      statusEl.textContent = UI_COPY.viewing.integrationNote[lang];
+      const hint = lang === 'ru' ? 'Скопируйте текст вручную' : 'Copy the text manually';
+      statusEl.textContent = hint;
+      const fallback = document.createElement('textarea');
+      fallback.readOnly = true;
+      fallback.setAttribute('aria-label', hint);
+      fallback.rows = 6;
+      fallback.value = summary;
+      statusEl.append(fallback);
+      fallback.select();
     }
   };
 

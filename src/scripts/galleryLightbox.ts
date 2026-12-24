@@ -1,4 +1,4 @@
-import { GALLERY_ITEMS } from '../data/project';
+import { GALLERY_ITEMS, UI_COPY } from '../data/project';
 import { getCurrentLang, onLangChange } from './i18n';
 
 export function initGalleryLightbox(): () => void {
@@ -16,13 +16,36 @@ export function initGalleryLightbox(): () => void {
 
   if (!dialog || !imgEl) return () => {};
 
+  const surface = document.getElementById('gallery-surface');
+  const zoom = document.getElementById('gallery-zoom');
+  const magnify = dialog.querySelector<HTMLButtonElement>('[data-zoom-toggle]');
+  let enlarged = false;
+  const setZoom = (value: boolean, x = .5, y = .5) => {
+    if (!zoom || !surface) return;
+    enlarged = value;
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    magnify?.setAttribute('aria-pressed',String(enlarged));
+    surface.scrollLeft = enlarged ? surface.scrollWidth * x - surface.clientWidth / 2 : 0;
+    surface.scrollTop = enlarged ? surface.scrollHeight * y - surface.clientHeight / 2 : 0;
+  };
+  const zoomHere = (e: MouseEvent) => {
+    const rect = imgEl.getBoundingClientRect();
+    if (!e.detail || !rect.width || !rect.height) return setZoom(!enlarged);
+    setZoom(!enlarged,(e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height);
+  };
+  const toggleZoom = () => setZoom(!enlarged);
+  zoom?.addEventListener('click', zoomHere);
+  magnify?.addEventListener('click', toggleZoom);
   let activeIdx = 0;
   let lastTrigger: HTMLElement | null = null;
   let touchStartX = 0;
 
   const renderItem = () => {
+    setZoom(false);
     const item = GALLERY_ITEMS[activeIdx];
     const lang = getCurrentLang();
+    prevBtn?.setAttribute("aria-label",UI_COPY.gallery.prev[lang]);
+    nextBtn?.setAttribute("aria-label",UI_COPY.gallery.next[lang]);
     imgEl.src = item.src;
     imgEl.alt = item.alt[lang];
     if (eyebrowEl) eyebrowEl.textContent = item.eyebrow[lang];
@@ -45,7 +68,7 @@ export function initGalleryLightbox(): () => void {
 
   const close = () => {
     if (dialog.open) dialog.close();
-    lastTrigger?.focus();
+    lastTrigger?.focus({preventScroll:true});
   };
 
   const step = (delta: number) => {
@@ -72,7 +95,7 @@ export function initGalleryLightbox(): () => void {
   };
 
   const onDialogCancel = () => {
-    lastTrigger?.focus();
+    lastTrigger?.focus({preventScroll:true});
   };
 
   const onTouchStart = (e: TouchEvent) => {
@@ -82,7 +105,7 @@ export function initGalleryLightbox(): () => void {
   const onTouchEnd = (e: TouchEvent) => {
     const endX = e.changedTouches[0]?.clientX ?? 0;
     const dx = endX - touchStartX;
-    if (Math.abs(dx) > 45) {
+    if (!enlarged && Math.abs(dx) > 45) {
       step(dx < 0 ? 1 : -1);
     }
   };
@@ -111,6 +134,8 @@ export function initGalleryLightbox(): () => void {
   });
 
   return () => {
+    zoom?.removeEventListener("click", zoomHere);
+    magnify?.removeEventListener("click", toggleZoom);
     triggerCleanups.forEach((off) => off());
     prevBtn?.removeEventListener('click', onPrev);
     nextBtn?.removeEventListener('click', onNext);

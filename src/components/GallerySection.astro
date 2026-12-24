@@ -66,17 +66,17 @@ const featured = GALLERY_ITEMS.filter((item) => item.featured);
     </div>
 
     <div class="gallery-footer-meta">
-      <span data-en="8 curated photographs — waterfront, crown architecture & penthouse interiors." data-ru="8 отобранных фотографий — набережная, корона и интерьеры пентхауса.">
-        8 curated photographs — waterfront, crown architecture &amp; penthouse interiors.
+      <span data-en={`${GALLERY_ITEMS.length} views of the waterfront, tower and penthouse.`} data-ru={`${GALLERY_ITEMS.length} ракурсов набережной, башни и пентхауса.`}>
+        {GALLERY_ITEMS.length} views of the waterfront, tower and penthouse.
       </span>
       <button
         type="button"
         class="text-action-btn pressable"
         data-gallery-open="0"
-        data-en="Explore all photographs →"
+        data-en="Open gallery →"
         data-ru="Смотреть всю галерею →"
       >
-        Explore all photographs →
+        Open gallery →
       </button>
     </div>
   </div>
@@ -86,7 +86,11 @@ const featured = GALLERY_ITEMS.filter((item) => item.featured);
 <dialog class="modal-dialog" id="gallery-lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-shell">
     <div class="modal-topbar">
-      <span class="modal-counter" id="lightbox-counter">01 / 08</span>
+      <span class="modal-counter" id="lightbox-counter">01 / {String(GALLERY_ITEMS.length).padStart(2,'0')}</span>
+      <button class="lightbox-magnify" type="button" data-zoom-toggle aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l6 6M7 10.5h7"/><path class="zoom-line" d="M10.5 7v7"/></svg>
+        <span data-en="Zoom" data-ru="Масштаб">Zoom</span>
+      </button>
       <button
         type="button"
         class="modal-close-btn pressable"
@@ -110,7 +114,12 @@ const featured = GALLERY_ITEMS.filter((item) => item.featured);
         </svg>
       </button>
 
-      <img id="lightbox-img" src="" alt="" decoding="async" />
+      <div class="lightbox-surface" id="gallery-surface">
+        <button type="button" id="gallery-zoom" class="gallery-zoom" aria-pressed="false">
+          <img id="lightbox-img" alt="" decoding="async" />
+          <span class="visually-hidden-tour" data-en="Zoom" data-ru="Увеличить">Zoom</span>
+        </button>
+      </div>
 
       <button
         type="button"
