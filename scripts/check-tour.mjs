@@ -18,24 +18,24 @@ for (const [i,ch] of config.chapters.entries()) {
   const end = config.chapters[i+1]?.start ?? config.frames + 1;
   assert.ok(ch.frame >= ch.start && ch.frame < end, ch.id);
   for (const language of ['en','ru']) assert.ok(ch.label[language] && ch.titleLine1[language]);
-  const paths = [media + '/' + ch.id + '.jpg'];
-  if (i>=2) paths.push(media+'/gallery/'+ch.id+'.jpg');
-  for (const path of paths) {
-    const {width,height} = probe(path);
-    assert.deepEqual([width,height],[1920,1080],path);
+  const poster = probe(media + '/' + ch.id + '.jpg');
+  assert.deepEqual([poster.width, poster.height], [1600, 900], ch.id + '.jpg');
+  if (i >= 2) {
+    const gal = probe(media + '/gallery/' + ch.id + '.jpg');
+    assert.deepEqual([gal.width, gal.height], [1920, 1080], 'gallery/' + ch.id + '.jpg');
   }
 }
 for(const [i,[frame,percent]] of config.focus.entries()){
   assert.ok(percent >= 0 && percent <= 100 && frame <= config.frames);
   if(i) assert.ok(frame > config.focus[i-1][0]);
 }
-for (const [name,w] of [['route',1920],['portrait',960]]) {
+for (const [name, w, h] of [['route', 1440, 810], ['portrait', 640, 720]]) {
   const path = media + '/' + name + '.mp4';
   const s = probe(path);
   assert.equal(s.codec_name, 'h264');
-  assert.equal(Number(s.nb_frames),config.frames);
-  assert.equal(s.width,w);
-  assert.equal(s.height,1080);
+  assert.equal(Number(s.nb_frames), config.frames);
+  assert.equal(s.width, w);
+  assert.equal(s.height, h);
   assert.equal(Number(s.duration),config.frames/config.fps);
   assert.equal(s.r_frame_rate,config.fps + '/1');
   execFileSync('ffmpeg', ['-nostdin','-v','error','-xerror','-i',path,'-f','null','-']);

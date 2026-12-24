@@ -54,8 +54,10 @@ export const PROJECT_MEDIA = {
     desktopPoster: withBase(`/media/${tour.id}/${tour.chapters[0].id}.jpg`),
     mobilePoster: withBase(`/media/${tour.id}/${tour.chapters[0].id}.jpg`),
     durationSeconds: tour.frames / tour.fps,
-    desktopScrollMultiplier: 7.8,
-    mobileScrollMultiplier: 6.6,
+    totalFrames: tour.frames,
+    fps: tour.fps,
+    desktopScrollMultiplier: 6.2,
+    mobileScrollMultiplier: 5.0,
   },
   aboutImage: {
     src: withBase('/media/photos/facade-canal-view.webp'),

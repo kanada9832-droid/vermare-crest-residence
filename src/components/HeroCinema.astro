@@ -17,8 +17,8 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
         data-hero-poster
         src={PROJECT_MEDIA.hero.desktopPoster}
         alt=""
-        width="1920"
-        height="1080"
+        width="1600"
+        height="900"
         fetchpriority="high"
         decoding="sync"
       />
@@ -90,7 +90,13 @@ import { HERO_CHAPTERS, PROJECT_MEDIA, UI_COPY } from '../data/project';
 
       <div class="hero-bottom-bar">
         <div class="hero-progress-track" aria-hidden="true">
+          <div class="hero-buffer-fill" data-hero-buffer></div>
           <div class="hero-progress-fill" data-hero-progress></div>
+        </div>
+
+        <div class="hero-load-status" data-hero-load-status aria-live="polite" hidden>
+          <span class="hero-load-dot" aria-hidden="true"></span>
+          <span data-hero-load-text>Loading tour…</span>
         </div>
 
         <div class="hero-scroll-hint">

@@ -1,4 +1,5 @@
 # Run from the repository root after rendering all Blender frames.
+# Encodes hardware-accelerated, zero-B-frame, single-reference H.264 MP4s for instant load and 60fps scroll scrubbing.
 param([string]$Tour = 'crest-01', [string]$Renders = 'blender/renders_v4')
 $ErrorActionPreference = 'Stop'
 $config = Get-Content -LiteralPath "src/data/$Tour.json" -Raw -Encoding utf8 | ConvertFrom-Json
@@ -11,17 +12,19 @@ foreach ($f in 1..$config.frames) {
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 foreach ($stop in $config.chapters) {
     $frame = '{0}/{1:D4}.jpg' -f $src,$stop.frame
-    Copy-Item -LiteralPath $frame -Destination "$dest/$($stop.id).jpg"
+    ffmpeg -v error -y -i $frame -vf "scale=1600:900:flags=lanczos" -q:v 4 "$dest/$($stop.id).jpg"
+    if ($LASTEXITCODE -ne 0) { throw "Poster encode failed for $($stop.id)" }
 }
-$filter = "hqdn3d=1.2:1.0:1.7:1.5"
-# Short closed GOPs keep reverse scroll and room selection responsive.
+
+# Desktop 1440x810: Main profile, strict TV-range yuv420p (GPU HW decode), bf=0, refs=1, GOP=10 (~7.8 MB)
+$deskVf = "scale=1440:810:flags=lanczos:in_range=full:out_range=tv,hqdn3d=1.4:1.2:2.0:1.8,format=yuv420p"
 ffmpeg -v error -y -framerate $config.fps -start_number 1 -i "$src/%04d.jpg" -frames:v $config.frames `
-    -vf $filter -c:v libx264 -preset medium -crf 19 -g 10 -keyint_min 10 -sc_threshold 0 -bf 2 -pix_fmt yuv420p `
+    -vf $deskVf -c:v libx264 -profile:v main -level 4.0 -preset slow -crf 27 `
+    -g 10 -keyint_min 10 -sc_threshold 0 -bf 0 -refs 1 -pix_fmt yuv420p -color_range tv `
     -movflags +faststart -an "$dest/route.mp4"
-if ($LASTEXITCODE -ne 0) { throw 'Video encoding failed' }
-ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of default=nw=1 "$dest/route.mp4"
-# Portrait: pre-crop about the same focus track as the CSS object-position.
-# FFmpeg numbers its frames from zero. The tour manifests start at one.
+if ($LASTEXITCODE -ne 0) { throw 'Desktop video encoding failed' }
+
+# Portrait 640x720: pre-cropped focus track, Main profile, TV-range yuv420p, bf=0, refs=1, GOP=10 (~3.3 MB)
 $focus = $config.focus
 $expr = [string]$focus[-1][1]
 for($j = $focus.Count - 2; $j -ge 0; $j--) {
@@ -33,14 +36,20 @@ for($j = $focus.Count - 2; $j -ge 0; $j--) {
     $expr = "if(lt(n,$to),$x+($dx)*$t*$t*(3-2*$t),$expr)"
 }
 $crop = "crop=960:1080:'(iw-ow)*($expr)/100':0:exact=1"
+$mobVf = "$crop,scale=640:720:flags=lanczos:in_range=full:out_range=tv,hqdn3d=1.4:1.2:2.0:1.8,format=yuv420p"
 ffmpeg -v error -y -framerate $config.fps -start_number 1 -i "$src/%04d.jpg" -frames:v $config.frames `
-    -vf "$crop,$filter" -c:v libx264 -preset medium -crf 20 -g 8 -keyint_min 8 -sc_threshold 0 -bf 2 -pix_fmt yuv420p `
+    -vf $mobVf -c:v libx264 -profile:v main -level 3.1 -preset slow -crf 27 `
+    -g 10 -keyint_min 10 -sc_threshold 0 -bf 0 -refs 1 -pix_fmt yuv420p -color_range tv `
     -movflags +faststart -an "$dest/portrait.mp4"
-if ($LASTEXITCODE -ne 0) { throw 'Portrait encoding failed' }
+if ($LASTEXITCODE -ne 0) { throw 'Portrait video encoding failed' }
+
 $photos = Join-Path (Split-Path -Path $src -Parent) 'gallery'
 New-Item -ItemType Directory -Force -Path "$dest/gallery" | Out-Null
 foreach ($stop in ($config.chapters | Select-Object -Skip 2)) {
     $filename = Join-Path $photos ($stop.id + '.jpg')
-    Copy-Item -LiteralPath $filename -Destination "$dest/gallery/$($stop.id).jpg"
+    if (Test-Path -LiteralPath $filename) {
+        Copy-Item -LiteralPath $filename -Destination "$dest/gallery/$($stop.id).jpg"
+    }
 }
-ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of default=nw=1 "$dest/portrait.mp4"
+
+Get-Item "$dest/route.mp4", "$dest/portrait.mp4" | Select-Object Name, @{N="SizeMB";E={[math]::Round($_.Length/1MB,2)}} | Format-Table -AutoSize

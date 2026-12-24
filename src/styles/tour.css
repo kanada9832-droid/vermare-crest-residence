@@ -127,11 +127,53 @@ h1.hero-headline span + em:not(:empty) {margin:0}
   height: 2px;
   overflow:hidden;
 }
+.hero-buffer-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 249, 237, 0.34);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: opacity .35s ease;
+  will-change: transform, opacity;
+}
+.hero-buffer-fill[data-done=true] {
+  opacity: 0;
+}
 .hero-progress-fill {
+  position: relative;
   height:100%;
   background: #f5d2a3;
   transform-origin: left center;
   transform:scaleX(0);
+  will-change: transform;
+}
+.hero-load-status {
+  position: absolute;
+  inset: auto auto calc(100% + .65rem) 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font: 400 .66rem/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 230, 0.86);
+  text-shadow: 0 1px 6px rgba(10, 18, 16, 0.72);
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+.hero-load-status[hidden] {
+  display: none;
+}
+.hero-load-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f5d2a3;
+  animation: tourPulse 1.1s ease-in-out infinite;
+}
+@keyframes tourPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
 }
 .hero-scroll-hint, .tour-map-trigger {
   display:inline-flex;
