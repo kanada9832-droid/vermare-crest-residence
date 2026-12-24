@@ -38,13 +38,17 @@ export function initHeroCinema(): () => void {
   let scrollTriggerInst: ScrollTrigger | null = null;
   let currentProgress = 0;
 
-  // Coalesced single-flight rAF video scrubbing state
+  // Coalesced single-flight rAF video scrubbing backed by an in-memory Blob URL
+  // (eliminates HTTP 206 range-request aborts over GitHub Pages / CDN!)
   let videoReady = false;
   let duration = PROJECT_MEDIA.hero.durationSeconds;
   let desiredTime = 0;
   let pendingRaf = 0;
   let hasQueuedSeek = false;
   let loadedVariant: 'desktop' | 'mobile' | null = null;
+  let activeBlobUrl: string | null = null;
+  let fetchAbort: AbortController | null = null;
+  let isDisposed = false;
 
   const setStaticMode = (isStatic: boolean) => {
     section.dataset.static = isStatic ? 'true' : 'false';
@@ -88,31 +92,74 @@ export function initHeroCinema(): () => void {
     }
   };
 
+  const markVideoReady = () => {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    duration = video.duration;
+    videoReady = true;
+    video.dataset.ready = 'true';
+    video.pause();
+    scheduleSeek(currentProgress);
+  };
+
+  const onLoadedData = () => {
+    markVideoReady();
+  };
+
   const onLoadedMetadata = () => {
-    if (Number.isFinite(video.duration) && video.duration > 0) {
-      duration = video.duration;
-      videoReady = true;
-      video.dataset.ready = 'true';
-      video.pause();
-      scheduleSeek(currentProgress);
+    if (video.readyState >= 2) {
+      markVideoReady();
     }
   };
 
   const onVideoError = () => {
-    // Graceful static fallback if media fails to load or decode
     videoReady = false;
     setStaticMode(true);
   };
 
-  const loadMatchingVideo = () => {
+  // Unlock frame decoding cleanly on iOS/mobile Safari on first touch if needed
+  const unlockMobileDecode = () => {
+    if (!videoReady && video.src) {
+      video
+        .play()
+        .then(() => {
+          video.pause();
+          markVideoReady();
+        })
+        .catch(() => {});
+    }
+  };
+
+  const loadMatchingVideo = async () => {
     const variant: 'desktop' | 'mobile' = mobileMq.matches ? 'mobile' : 'desktop';
     if (loadedVariant === variant) return;
     loadedVariant = variant;
     videoReady = false;
     video.dataset.ready = 'false';
+
+    fetchAbort?.abort();
+    fetchAbort = new AbortController();
+
     const src = variant === 'mobile' ? PROJECT_MEDIA.hero.mobileVideo : PROJECT_MEDIA.hero.desktopVideo;
-    video.src = src;
-    video.load();
+
+    try {
+      // Download the entire compact MP4 once into browser RAM so scrubbing has ZERO network seeks!
+      const res = await fetch(src, { signal: fetchAbort.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (isDisposed || loadedVariant !== variant) return;
+
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+      }
+      activeBlobUrl = URL.createObjectURL(blob);
+      video.src = activeBlobUrl;
+      video.load();
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError' || isDisposed) return;
+      // Fallback to direct URL if Blob fetch is blocked
+      video.src = src;
+      video.load();
+    }
   };
 
   const updateChapterUI = (progress: number) => {
@@ -184,7 +231,7 @@ export function initHeroCinema(): () => void {
     }
 
     setStaticMode(false);
-    loadMatchingVideo();
+    void loadMatchingVideo();
 
     scrollTriggerInst = ScrollTrigger.create({
       trigger: section,
@@ -205,12 +252,10 @@ export function initHeroCinema(): () => void {
       },
     });
 
-    // Ensure initial reload-mid-scene state syncs immediately
     updateChapterUI(scrollTriggerInst.progress);
     scheduleSeek(scrollTriggerInst.progress);
   };
 
-  // Chapter button smooth scroll to exact progress inside pinned range
   const btnCleanups: Array<() => void> = [];
   chapterBtns.forEach((btn) => {
     const onClick = () => {
@@ -227,7 +272,6 @@ export function initHeroCinema(): () => void {
     btnCleanups.push(() => btn.removeEventListener('click', onClick));
   });
 
-  // Skip flight button jumps directly to #residence
   skipBtns.forEach((btn) => {
     const onClick = (e: Event) => {
       e.preventDefault();
@@ -240,7 +284,7 @@ export function initHeroCinema(): () => void {
     btnCleanups.push(() => btn.removeEventListener('click', onClick));
   });
 
-  // Fullscreen Property Film Modal (normal play/pause, Escape close, focus restore)
+  // Fullscreen Property Film Modal
   const filmTrigger = document.getElementById('open-film-dialog') as HTMLButtonElement | null;
   const filmDialog = document.getElementById('film-dialog') as HTMLDialogElement | null;
   const filmClose = document.getElementById('film-dialog-close') as HTMLButtonElement | null;
@@ -260,10 +304,10 @@ export function initHeroCinema(): () => void {
 
   const openFilm = () => {
     if (!filmDialog || !filmVideo) return;
-    const desiredSrc = mobileMq.matches
+    const desiredSrc = activeBlobUrl || (mobileMq.matches
       ? PROJECT_MEDIA.hero.mobileVideo
-      : PROJECT_MEDIA.hero.desktopVideo;
-    if (!filmVideo.src || !filmVideo.src.endsWith(desiredSrc)) {
+      : PROJECT_MEDIA.hero.desktopVideo);
+    if (filmVideo.src !== desiredSrc) {
       filmVideo.src = desiredSrc;
     }
     filmVideo.currentTime = 0;
@@ -308,17 +352,18 @@ export function initHeroCinema(): () => void {
   filmVideo?.addEventListener('pause', syncFilmToggleLabel);
   filmDialog?.addEventListener('cancel', onFilmCancel);
 
-  // Listeners & responsive refresh
+  video.addEventListener('loadeddata', onLoadedData);
   video.addEventListener('loadedmetadata', onLoadedMetadata);
   video.addEventListener('seeked', onSeeked);
   video.addEventListener('error', onVideoError);
+  window.addEventListener('touchstart', unlockMobileDecode, { once: true, passive: true });
 
   let resizeTimer = 0;
   const onResizeOrOrient = () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       if (!reducedMq.matches && !saveData) {
-        loadMatchingVideo();
+        void loadMatchingVideo();
         ScrollTrigger.refresh();
       }
     }, 180);
@@ -339,12 +384,17 @@ export function initHeroCinema(): () => void {
   }
 
   return () => {
+    isDisposed = true;
+    fetchAbort?.abort();
+    if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
     if (pendingRaf) cancelAnimationFrame(pendingRaf);
     window.clearTimeout(resizeTimer);
     scrollTriggerInst?.kill();
+    video.removeEventListener('loadeddata', onLoadedData);
     video.removeEventListener('loadedmetadata', onLoadedMetadata);
     video.removeEventListener('seeked', onSeeked);
     video.removeEventListener('error', onVideoError);
+    window.removeEventListener('touchstart', unlockMobileDecode);
     window.removeEventListener('orientationchange', onResizeOrOrient);
     mobileMq.removeEventListener('change', onResizeOrOrient);
     reducedMq.removeEventListener('change', onReducedChange);

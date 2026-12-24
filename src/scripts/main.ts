@@ -22,7 +22,7 @@ function initHeaderAndDrawer(): () => void {
 
   const updateHeaderTheme = () => {
     if (!header) return;
-    const probeY = header.offsetHeight + 8;
+    const probeY = header.offsetHeight + 44;
     let nextTheme = 'hero';
 
     for (const sec of themedSections) {

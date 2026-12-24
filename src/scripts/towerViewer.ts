@@ -74,12 +74,13 @@ export function initTowerViewer(): () => void {
     }
 
     try {
-      // Dynamic import: Three.js + loaders download ONLY as the visitor nears the 3D section!
-      const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+      // Dynamic import: Three.js + MeshoptDecoder download lazily & early before user reaches #study
+      const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }, { MeshoptDecoder }] = await Promise.all([
         import('three'),
         import('three/addons/loaders/GLTFLoader.js'),
         import('three/addons/controls/OrbitControls.js'),
         import('three/addons/environments/RoomEnvironment.js'),
+        import('three/addons/libs/meshopt_decoder.module.js'),
       ]);
 
       if (disposed) return;
@@ -144,8 +145,9 @@ export function initTowerViewer(): () => void {
       };
       controls.addEventListener('start', onControlStart);
 
-      // Load optimized Blender GLB
-      const loader = new GLTFLoader();
+      // Load Meshopt-compressed Blender GLB (~375 KB)
+      await MeshoptDecoder.ready;
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.loadAsync(PROJECT_MEDIA.modelGlb);
       if (disposed) {
         renderer.dispose();
@@ -305,17 +307,24 @@ export function initTowerViewer(): () => void {
     }
   };
 
-  // Lazy load when approaching section; pause/resume GPU loop strictly based on visibility
+  // Preload Three.js & compact 375 KB GLB well ahead of reaching #study (and during idle)
   const loadObserver = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        bootThreeScene();
+        void bootThreeScene();
         loadObserver.disconnect();
       }
     },
-    { rootMargin: '320px 0px' }
+    { rootMargin: '1600px 0px' }
   );
   loadObserver.observe(section);
+
+  const idleWarmupTimer = window.setTimeout(() => {
+    if (!threeLoaded && !disposed) {
+      void bootThreeScene();
+      loadObserver.disconnect();
+    }
+  }, 2200);
 
   const visObserver = new IntersectionObserver(
     (entries) => {
@@ -360,6 +369,7 @@ export function initTowerViewer(): () => void {
 
   return () => {
     disposed = true;
+    window.clearTimeout(idleWarmupTimer);
     loadObserver.disconnect();
     visObserver.disconnect();
     cleanups.forEach((off) => off());
